@@ -1,0 +1,11 @@
+# Normalize line endings to LF on checkin, keep working tree consistent across OSes
+* text=auto eol=lf
+
+# Binary assets should never be normalized
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.ttf binary
+*.otf binary

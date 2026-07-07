@@ -7,6 +7,14 @@ module.exports = defineConfig([
   expoConfig,
   eslintConfigPrettier,
   {
+    rules: {
+      // TypeScript resolves the "@/*" path alias and is the source of truth for
+      // module resolution (verified by `npm run typecheck`). Leaving this rule
+      // on would only flag aliased imports as false positives.
+      'import/no-unresolved': 'off',
+    },
+  },
+  {
     ignores: ['dist/*', '.expo/*', 'node_modules/*'],
   },
 ]);

@@ -7,7 +7,7 @@ import { SHIFTS } from './classes.types';
 export const classFormSchema = z.object({
   name: z.string().trim().min(1, 'Informe o nome da turma'),
   shift: z.enum(SHIFTS),
-  schoolYear: z.coerce
+  schoolYear: z
     .number()
     .int('Informe um ano letivo válido')
     .min(2000, 'Ano letivo inválido')

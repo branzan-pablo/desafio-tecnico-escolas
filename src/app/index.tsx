@@ -1,9 +1,6 @@
-import { Text, View } from 'react-native';
+import { Redirect } from 'expo-router';
 
-export default function HomeScreen() {
-  return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-      <Text>Cadastro de Escolas</Text>
-    </View>
-  );
+// The schools list is the app's entry point.
+export default function Index() {
+  return <Redirect href="/schools" />;
 }

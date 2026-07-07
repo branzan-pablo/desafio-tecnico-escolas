@@ -15,6 +15,8 @@ module.exports = defineConfig([
     },
   },
   {
-    ignores: ['dist/*', '.expo/*', 'node_modules/*'],
+    // The src/components/ui kit is generated and maintained by the gluestack-ui
+    // CLI, so it is not linted as project source.
+    ignores: ['dist/*', '.expo/*', 'node_modules/*', 'src/components/ui/**'],
   },
 ]);

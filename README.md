@@ -1,56 +1,175 @@
-# Welcome to your Expo app 👋
+# Cadastro de Escolas e Turmas
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Aplicativo móvel (Android e iOS) para centralizar o cadastro de escolas públicas e das turmas de cada escola. A ideia é substituir o controle manual em planilhas por um app com CRUD completo, busca, layout responsivo e um back-end simulado que roda dentro do próprio aplicativo.
 
-## Get started
+O app foi construído com React Native e Expo, seguindo uma arquitetura modular por features e boas práticas de tipagem, validação e organização.
 
-1. Install dependencies
+## Funcionalidades
 
-   ```bash
-   npm install
-   ```
+Escolas:
 
-2. Start the app
+- Listagem com nome, endereço e quantidade de turmas.
+- Cadastro (nome e endereço obrigatórios).
+- Edição e exclusão (a exclusão remove também as turmas da escola).
 
-   ```bash
-   npx expo start
-   ```
+Turmas:
 
-In the output, you'll find options to open the app in a
+- Listagem das turmas de uma escola.
+- Cadastro com nome, turno e ano letivo.
+- Edição e exclusão.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+Diferenciais:
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+- Busca e filtro de escolas (por nome ou endereço) e de turmas (por nome), com debounce.
+- Layout responsivo: a lista de escolas vira grade de duas ou três colunas em telas maiores (tablet).
+- Componentização e hooks personalizados por feature.
+- Persistência offline: os dados sobrevivem ao fechar e reabrir o app.
+- Testes unitários com Jest.
+- Design Patterns aplicados (Repository, Adapter e Factory).
+- ESLint e Prettier configurados, TypeScript em modo estrito.
 
-## Get a fresh project
+## Stack e versões
 
-When you're ready, run:
+| Ferramenta            | Versão                        |
+| --------------------- | ----------------------------- |
+| Node                  | 22.15 (desenvolvimento)       |
+| Expo SDK              | 57.0.4                        |
+| React                 | 19.2.3                        |
+| React Native          | 0.86.0                        |
+| TypeScript            | 6 (strict)                    |
+| Expo Router           | 57                            |
+| Gluestack UI          | 5 (NativeWind 5 / Tailwind 4) |
+| Zustand               | 5                             |
+| MSW                   | 2.14                          |
+| react-hook-form + zod | 7 + 4                         |
+| AsyncStorage          | 2.2                           |
+| Jest                  | 29                            |
+
+As versões exatas de todas as dependências estão no `package.json`.
+
+## Requisitos
+
+- Node 20.19.4 ou superior (recomendado Node 22 LTS). O projeto foi desenvolvido com Node 22.15.
+- npm.
+- Para rodar no celular: o aplicativo Expo Go. Para rodar em emulador: Android Studio (emulador Android) ou Xcode (simulador iOS).
+
+## Instalação e execução
 
 ```bash
-npm run reset-project
+npm install
+npx expo start
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Com o Metro no ar, você pode:
 
-### Other setup steps
+- Ler o QR Code com o app Expo Go (Android ou iOS).
+- Pressionar `a` para abrir no emulador Android, `i` no simulador iOS ou `w` no navegador.
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+Não há nada para configurar no back-end: o mock sobe automaticamente em ambiente de desenvolvimento.
 
-## Learn more
+Scripts disponíveis:
 
-To learn more about developing your project with Expo, look at the following resources:
+```bash
+npm run typecheck   # checagem de tipos (tsc)
+npm run lint        # ESLint
+npm run format      # Prettier (escrita)
+npm test            # testes unitários (Jest)
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Back-end simulado (MSW)
 
-## Join the community
+O aplicativo não depende de nenhum servidor externo. Ele usa o Mock Service Worker (`msw/native`) para interceptar as próprias chamadas HTTP e responder com dados em memória. O mock é iniciado apenas em desenvolvimento, a partir do layout raiz, e o app espera essa inicialização antes de renderizar as telas.
 
-Join our community of developers creating universal apps.
+Endpoints simulados:
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+| Método | Rota                   | Descrição                                      |
+| ------ | ---------------------- | ---------------------------------------------- |
+| GET    | `/schools`             | Lista as escolas, cada uma com `classesCount`. |
+| GET    | `/schools/:id`         | Retorna uma escola.                            |
+| POST   | `/schools`             | Cria uma escola.                               |
+| PUT    | `/schools/:id`         | Atualiza uma escola.                           |
+| DELETE | `/schools/:id`         | Remove a escola e, em cascata, suas turmas.    |
+| GET    | `/schools/:id/classes` | Lista as turmas de uma escola.                 |
+| GET    | `/classes?schoolId=`   | Lista turmas, com filtro opcional por escola.  |
+| POST   | `/classes`             | Cria uma turma (valida se a escola existe).    |
+| PUT    | `/classes/:id`         | Atualiza uma turma.                            |
+| DELETE | `/classes/:id`         | Remove uma turma.                              |
+
+Persistência: o banco em memória do mock é salvo no AsyncStorage a cada alteração e restaurado quando o app abre. Assim, escolas e turmas cadastradas continuam lá depois de fechar e reabrir o aplicativo, comportando-se como um back-end durável.
+
+## Arquitetura
+
+O código é organizado por features (domínios), com uma camada compartilhada e uma camada de mock separadas:
+
+```
+src/
+  app/                      # Rotas (Expo Router). Telas finas que orquestram UI e hooks.
+    _layout.tsx             # Provider do Gluestack, gesture handler e boot do mock em dev.
+    index.tsx               # Redireciona para /schools.
+    schools/
+      index.tsx             # Lista de escolas.
+      [schoolId].tsx        # Detalhe da escola e suas turmas.
+  features/
+    schools/                # Domínio de escolas
+      schools.types.ts      # Modelos de domínio
+      schools.schema.ts     # Schemas zod (formulário e resposta da API)
+      schools.mapper.ts     # Adapter: DTO da API para o modelo de domínio
+      schools.repository.ts # Repository: acesso a dados
+      schools.store.ts      # Estado (Zustand)
+      use-schools.ts        # Hook da feature
+      school-card.tsx
+      school-form-sheet.tsx
+    classes/                # Domínio de turmas (mesma estrutura)
+  shared/
+    components/             # ScreenContainer, ScreenHeader, SearchBar, EmptyState, etc.
+    hooks/                  # use-debounce, use-responsive-columns
+    lib/http.ts             # Wrapper tipado de fetch
+  mocks/
+    db.ts                   # Banco relacional em memória (factory)
+    handlers.ts             # Handlers MSW
+    server.ts               # setupServer
+    database.ts             # Instância + init
+    persistence.ts          # Leitura e escrita no AsyncStorage
+    polyfills.ts            # Polyfills do MSW para o Hermes
+components/ui/              # Componentes do Gluestack UI (gerados pelo CLI)
+```
+
+Design Patterns:
+
+- Repository (`*.repository.ts`): concentra o acesso a dados. Trocar o mock por uma API real muda apenas esses arquivos e a base URL em `src/shared/lib/http.ts`.
+- Adapter (`*.mapper.ts`): converte e valida (com zod) a resposta da API para o modelo de domínio, isolando o app da forma de transporte.
+- Factory (`src/mocks/db.ts`): `createDatabase()` cria instâncias isoladas do banco, o que também facilita os testes.
+
+Fluxo de dados: as telas usam hooks (`useSchools`, `useClasses`), que leem do store Zustand. O store chama o repository, que fala com o MSW. O MSW é a fonte durável (persistida no AsyncStorage) e o store funciona como cache em memória. As listas recarregam ao ganhar foco, então a contagem de turmas de cada escola fica sempre atualizada.
+
+## Decisões técnicas
+
+Algumas escolhas não estavam definidas no enunciado. Registro aqui as principais, com a justificativa:
+
+- Versão do Gluestack UI: o desafio pede "Gluestack UI" sem fixar versão. Usei a linha atual (v5, sobre NativeWind 5 e Tailwind 4), que é a instalada pelo CLI e a alinhada ao Expo SDK 57. Ela ainda está em alpha, então alguns componentes gerados têm pequenos problemas de tipagem que não afetam o runtime; esses arquivos foram anotados com `@ts-nocheck` e a pasta `components/ui` fica fora do lint, por ser código gerado.
+- Estado e persistência offline: em vez de persistir o store do cliente, optei por deixar o MSW como fonte durável (salvando o banco em memória no AsyncStorage) e usar o Zustand como cache. Isso evita divergência entre a lista de escolas e as turmas de cada escola, mantendo tudo consistente após reiniciar o app.
+- Turno e ano letivo: turno é um enum (Manhã, Tarde, Noite, Integral), comum na rede pública. Ano letivo é um inteiro validado para um intervalo plausível (2000 a 2100).
+- Rotas: desativei o `typedRoutes` do Expo Router para não depender dos tipos de rota gerados durante o desenvolvimento, usando navegação por caminho simples.
+- Testes: os testes de lógica rodam com Jest em ambiente Node e transform Babel. O preset `jest-expo` tem um problema de runtime no SDK atual (inicialização do fetch global do Expo), então essa configuração enxuta mantém os testes rápidos e estáveis.
+
+## Testes
+
+Os testes cobrem a lógica de negócio, que é onde estão as regras importantes:
+
+- Banco em memória: CRUD, exclusão em cascata, restauração a partir de um snapshot e notificação de mudanças.
+- Schemas zod: validação dos formulários de escola e de turma.
+- Mappers: conversão e validação das respostas da API.
+
+```bash
+npm test
+```
+
+## Qualidade
+
+- TypeScript em modo estrito, com `noUncheckedIndexedAccess`, `noImplicitReturns` e `noFallthroughCasesInSwitch`.
+- ESLint (config do Expo) e Prettier.
+- Alias de importação `@/` apontando para `src`.
+
+## Rodando no dispositivo
+
+O caminho mais simples para ver o app funcionando é o Expo Go: rode `npx expo start` e leia o QR Code. Também é possível usar um emulador Android ou simulador iOS com `npm run android` ou `npm run ios`.

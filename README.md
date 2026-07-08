@@ -6,6 +6,14 @@ O app foi construído com React Native e Expo, seguindo uma arquitetura modular 
 
 ## Funcionalidades
 
+Acesso:
+
+- O app abre em uma tela de login. Enquanto não há sessão, todas as rotas redirecionam para `/login`; após entrar, o usuário vai para a lista de escolas. A sessão é persistida, então o app já abre autenticado nas próximas vezes.
+- O back-end simulado aceita uma única conta de demonstração (também exibida na própria tela de login):
+
+  - E-mail: `secretaria@rede.gov.br`
+  - Senha: `rede2026`
+
 Escolas:
 
 - Listagem com nome, endereço e quantidade de turmas.
@@ -84,6 +92,7 @@ Endpoints simulados:
 
 | Método | Rota                   | Descrição                                      |
 | ------ | ---------------------- | ---------------------------------------------- |
+| POST   | `/session`             | Autentica a conta de demonstração (login).     |
 | GET    | `/schools`             | Lista as escolas, cada uma com `classesCount`. |
 | GET    | `/schools/:id`         | Retorna uma escola.                            |
 | POST   | `/schools`             | Cria uma escola.                               |
@@ -104,12 +113,14 @@ O código é organizado por features (domínios), com uma camada compartilhada e
 ```
 src/
   app/                      # Rotas (Expo Router). Telas finas que orquestram UI e hooks.
-    _layout.tsx             # Provider do Gluestack, gesture handler e boot do mock em dev.
+    _layout.tsx             # Provider do Gluestack, boot do mock em dev e guarda de sessão (login).
     index.tsx               # Redireciona para /schools.
+    login.tsx               # Tela de login (acesso à rede).
     schools/
       index.tsx             # Lista de escolas.
       [schoolId].tsx        # Detalhe da escola e suas turmas.
   features/
+    auth/                   # Domínio de autenticação (login, sessão persistida)
     schools/                # Domínio de escolas
       schools.types.ts      # Modelos de domínio
       schools.schema.ts     # Schemas zod (formulário e resposta da API)
@@ -131,6 +142,7 @@ src/
     database.ts             # Instância + init
     persistence.ts          # Leitura e escrita no AsyncStorage
     polyfills.ts            # Polyfills do MSW para o Hermes
+    start.ts                # Sobe o mock (polyfills + server + restauração do banco)
 components/ui/              # Componentes do Gluestack UI (gerados pelo CLI)
 ```
 

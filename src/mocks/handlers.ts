@@ -1,5 +1,6 @@
 import { http, HttpResponse } from 'msw';
 
+import { DEMO_CREDENTIALS } from '@/features/auth/auth.constants';
 import type { Shift } from '@/features/classes/classes.types';
 import { API_BASE_URL } from '@/shared/lib/http';
 
@@ -19,7 +20,27 @@ interface ClassBody {
   schoolYear: number;
 }
 
+interface SessionBody {
+  email: string;
+  password: string;
+}
+
 export const handlers = [
+  http.post(endpoint('/session'), async ({ request }) => {
+    const body = (await request.json()) as Partial<SessionBody>;
+    const email = (body.email ?? '').trim().toLowerCase();
+    const password = body.password ?? '';
+
+    if (email !== DEMO_CREDENTIALS.email || password !== DEMO_CREDENTIALS.password) {
+      return HttpResponse.json({ message: 'E-mail ou senha inválidos' }, { status: 401 });
+    }
+
+    return HttpResponse.json({
+      token: `mock.${Math.random().toString(36).slice(2)}`,
+      user: { id: email, name: 'Secretaria de Educação', email },
+    });
+  }),
+
   http.get(endpoint('/schools'), () => {
     const db = getDatabase();
     const schools = db.listSchools().map((school) => ({

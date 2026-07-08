@@ -88,7 +88,7 @@ export default function LoginScreen() {
       >
         {/* Chalkboard hero */}
         <VStack
-          className="items-center gap-4 px-6"
+          className="items-center gap-4 px-6 w-full self-center"
           style={{ paddingTop: insets.top + 44, paddingBottom: 52 }}
         >
           <Box
@@ -129,7 +129,7 @@ export default function LoginScreen() {
             elevation: 10,
           }}
         >
-          <VStack className="flex-1 justify-center gap-6">
+          <VStack className="flex-1 justify-center gap-6 w-full max-w-md self-center">
             <VStack className="gap-1">
               <Heading size="xl" className="text-foreground">
                 Entrar

@@ -77,7 +77,7 @@ export function ClassFormSheet({ isOpen, onClose, onSubmit, schoolClass }: Class
   return (
     <Actionsheet isOpen={isOpen} onClose={onClose}>
       <ActionsheetBackdrop />
-      <ActionsheetContent style={{ paddingBottom: insets.bottom + 28 }}>
+      <ActionsheetContent className="w-full max-w-md self-center" style={{ paddingBottom: insets.bottom + 28 }}>
         <ActionsheetDragIndicatorWrapper>
           <ActionsheetDragIndicator />
         </ActionsheetDragIndicatorWrapper>

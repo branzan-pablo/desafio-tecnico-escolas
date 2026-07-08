@@ -32,6 +32,7 @@ import { ScreenContainer } from '@/shared/components/screen-container';
 import { ScreenHeader } from '@/shared/components/screen-header';
 import { SearchBar } from '@/shared/components/search-bar';
 import { useDebounce } from '@/shared/hooks/use-debounce';
+import { useResponsiveColumns } from '@/shared/hooks/use-responsive-columns';
 
 export default function SchoolDetailScreen() {
   // Turmas of a single school: search, create/edit/delete via bottom sheets.
@@ -43,6 +44,7 @@ export default function SchoolDetailScreen() {
     useClasses(schoolId);
   const [query, setQuery] = useState('');
   const search = useDebounce(query);
+  const columns = useResponsiveColumns();
 
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<SchoolClass | undefined>();
@@ -120,8 +122,11 @@ export default function SchoolDetailScreen() {
         <ErrorState message={error ?? 'Não foi possível carregar as turmas'} onRetry={reload} />
       ) : (
         <FlatList
+          key={columns}
           data={filtered}
           keyExtractor={(item) => item.id}
+          numColumns={columns}
+          columnWrapperStyle={columns > 1 ? { gap: 12 } : undefined}
           contentContainerStyle={{
             padding: 20,
             paddingTop: 4,
@@ -130,7 +135,9 @@ export default function SchoolDetailScreen() {
             flexGrow: 1,
           }}
           renderItem={({ item }) => (
-            <ClassCard schoolClass={item} onOpenActions={() => setActionsFor(item)} />
+            <Box className="flex-1">
+              <ClassCard schoolClass={item} onOpenActions={() => setActionsFor(item)} />
+            </Box>
           )}
           ListEmptyComponent={
             <EmptyState

@@ -14,19 +14,20 @@ interface EmptyStateProps {
   action?: ReactNode;
 }
 
-// Friendly placeholder shown when a list has no items yet.
+// Friendly placeholder shown when a list has no items yet. The icon sits on a
+// brand-tinted plate so an empty screen still feels like part of the product.
 export function EmptyState({ icon, title, description, action }: EmptyStateProps) {
   return (
-    <VStack className="flex-1 items-center justify-center gap-4 px-8 py-16">
+    <VStack className="flex-1 items-center justify-center gap-5 px-8 py-16">
       {icon ? (
-        <Box className="rounded-2xl bg-secondary p-4">
-          <Icon as={icon} size="xl" className="text-muted-foreground" />
+        <Box className="rounded-3xl bg-accent p-5">
+          <Icon as={icon} size="xl" className="text-primary" />
         </Box>
       ) : null}
-      <VStack className="gap-1">
-        <Text className="text-center text-lg font-semibold text-foreground">{title}</Text>
+      <VStack className="gap-1.5">
+        <Text className="text-center text-lg font-bold text-foreground">{title}</Text>
         {description ? (
-          <Text className="text-center text-muted-foreground">{description}</Text>
+          <Text className="max-w-xs text-center text-muted-foreground">{description}</Text>
         ) : null}
       </VStack>
       {action}

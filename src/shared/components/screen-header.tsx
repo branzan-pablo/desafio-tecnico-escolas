@@ -11,38 +11,58 @@ import { VStack } from '@/components/ui/vstack';
 interface ScreenHeaderProps {
   title: string;
   subtitle?: string;
+  eyebrow?: string;
   showBack?: boolean;
+  leading?: ReactNode;
   action?: ReactNode;
 }
 
-// Consistent screen header with an optional back button and a right-aligned
-// action slot. Navigation uses the router so any screen can drop it in.
-export function ScreenHeader({ title, subtitle, showBack = false, action }: ScreenHeaderProps) {
+// Shared screen header. The eyebrow is a wide-tracked label that carries a fact
+// (the network, or a live count); the leading slot holds a school's plate on
+// detail screens so its identity follows the reader in from the list.
+export function ScreenHeader({
+  title,
+  subtitle,
+  eyebrow,
+  showBack = false,
+  leading,
+  action,
+}: ScreenHeaderProps) {
   return (
-    <HStack className="items-center justify-between gap-3 px-5 pb-4 pt-2">
-      <HStack className="flex-1 items-center gap-2">
-        {showBack ? (
-          <Pressable
-            onPress={() => router.back()}
-            accessibilityRole="button"
-            accessibilityLabel="Voltar"
-            className="-ml-1 rounded-full p-1"
-          >
-            <Icon as={ChevronLeftIcon} size="xl" className="text-foreground" />
-          </Pressable>
-        ) : null}
-        <VStack className="flex-1">
-          <Heading size="xl" className="text-foreground">
+    <VStack className="gap-3 px-5 pb-4 pt-2">
+      {showBack ? (
+        <Pressable
+          onPress={() => router.back()}
+          accessibilityRole="button"
+          accessibilityLabel="Voltar"
+          className="-ml-2 h-9 w-9 items-center justify-center rounded-full"
+        >
+          <Icon as={ChevronLeftIcon} size="xl" className="text-foreground" />
+        </Pressable>
+      ) : null}
+
+      <HStack className="items-center gap-3">
+        {leading}
+        <VStack className="flex-1 gap-0.5">
+          {eyebrow ? (
+            <Text
+              className="text-[11px] font-bold uppercase text-primary"
+              style={{ letterSpacing: 1.4 }}
+            >
+              {eyebrow}
+            </Text>
+          ) : null}
+          <Heading size="2xl" isTruncated className="text-foreground" style={{ letterSpacing: -0.4 }}>
             {title}
           </Heading>
           {subtitle ? (
-            <Text size="sm" className="text-muted-foreground">
+            <Text size="sm" isTruncated className="text-muted-foreground">
               {subtitle}
             </Text>
           ) : null}
         </VStack>
+        {action}
       </HStack>
-      {action}
-    </HStack>
+    </VStack>
   );
 }

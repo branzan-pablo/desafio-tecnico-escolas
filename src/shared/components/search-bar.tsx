@@ -9,8 +9,8 @@ interface SearchBarProps {
 
 export function SearchBar({ value, onChangeText, placeholder = 'Buscar' }: SearchBarProps) {
   return (
-    <Input className="bg-card">
-      <InputSlot className="pl-3">
+    <Input className="h-12 rounded-xl border-border bg-card">
+      <InputSlot className="pl-3.5">
         <InputIcon as={SearchIcon} className="text-muted-foreground" />
       </InputSlot>
       <InputField

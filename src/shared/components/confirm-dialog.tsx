@@ -36,16 +36,18 @@ export function ConfirmDialog({
   return (
     <AlertDialog isOpen={isOpen} onClose={onClose}>
       <AlertDialogBackdrop />
-      <AlertDialogContent>
+      <AlertDialogContent className="max-w-[400px] rounded-2xl p-6">
         <AlertDialogHeader>
           <Heading size="lg" className="text-foreground">
             {title}
           </Heading>
         </AlertDialogHeader>
-        <AlertDialogBody>
-          {description ? <Text className="text-muted-foreground">{description}</Text> : null}
-        </AlertDialogBody>
-        <AlertDialogFooter className="gap-3">
+        {description ? (
+          <AlertDialogBody className="mt-2">
+            <Text className="leading-relaxed text-muted-foreground">{description}</Text>
+          </AlertDialogBody>
+        ) : null}
+        <AlertDialogFooter className="mt-6 gap-3">
           <Button variant="outline" onPress={onClose}>
             <ButtonText>{cancelLabel}</ButtonText>
           </Button>

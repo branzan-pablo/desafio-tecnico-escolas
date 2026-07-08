@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect } from 'react';
 import { Controller, useForm } from 'react-hook-form';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
   Actionsheet,
@@ -19,6 +20,7 @@ import {
 } from '@/components/ui/form-control';
 import { Heading } from '@/components/ui/heading';
 import { Input, InputField } from '@/components/ui/input';
+import { Text } from '@/components/ui/text';
 import { VStack } from '@/components/ui/vstack';
 
 import { schoolFormSchema } from './schools.schema';
@@ -36,6 +38,7 @@ const EMPTY: SchoolInput = { name: '', address: '' };
 // Bottom-sheet form used to create or edit a school. Validation is driven by the
 // shared zod schema through react-hook-form.
 export function SchoolFormSheet({ isOpen, onClose, onSubmit, school }: SchoolFormSheetProps) {
+  const insets = useSafeAreaInsets();
   const {
     control,
     handleSubmit,
@@ -60,14 +63,22 @@ export function SchoolFormSheet({ isOpen, onClose, onSubmit, school }: SchoolFor
   return (
     <Actionsheet isOpen={isOpen} onClose={onClose}>
       <ActionsheetBackdrop />
-      <ActionsheetContent className="pb-8">
+      <ActionsheetContent style={{ paddingBottom: insets.bottom + 28 }}>
         <ActionsheetDragIndicatorWrapper>
           <ActionsheetDragIndicator />
         </ActionsheetDragIndicatorWrapper>
         <VStack className="w-full gap-4 px-1 pt-2">
-          <Heading size="lg" className="text-foreground">
-            {school ? 'Editar escola' : 'Nova escola'}
-          </Heading>
+          <VStack className="gap-0.5">
+            <Text
+              className="text-[11px] font-bold uppercase text-primary"
+              style={{ letterSpacing: 1.4 }}
+            >
+              {school ? 'Editar cadastro' : 'Rede municipal'}
+            </Text>
+            <Heading size="lg" className="text-foreground">
+              {school ? 'Editar escola' : 'Cadastrar escola'}
+            </Heading>
+          </VStack>
 
           <Controller
             control={control}

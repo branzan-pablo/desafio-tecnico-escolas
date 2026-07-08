@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect } from 'react';
 import { Controller, useForm } from 'react-hook-form';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
   Actionsheet,
@@ -20,6 +21,7 @@ import {
 import { Heading } from '@/components/ui/heading';
 import { ChevronDownIcon } from '@/components/ui/icon';
 import { Input, InputField } from '@/components/ui/input';
+import { Text } from '@/components/ui/text';
 import {
   Select,
   SelectBackdrop,
@@ -47,6 +49,7 @@ interface ClassFormSheetProps {
 // Bottom-sheet form to create or edit a class, with a shift picker and a numeric
 // school-year field. Validation comes from the shared zod schema.
 export function ClassFormSheet({ isOpen, onClose, onSubmit, schoolClass }: ClassFormSheetProps) {
+  const insets = useSafeAreaInsets();
   const {
     control,
     handleSubmit,
@@ -74,14 +77,22 @@ export function ClassFormSheet({ isOpen, onClose, onSubmit, schoolClass }: Class
   return (
     <Actionsheet isOpen={isOpen} onClose={onClose}>
       <ActionsheetBackdrop />
-      <ActionsheetContent className="pb-8">
+      <ActionsheetContent style={{ paddingBottom: insets.bottom + 28 }}>
         <ActionsheetDragIndicatorWrapper>
           <ActionsheetDragIndicator />
         </ActionsheetDragIndicatorWrapper>
         <VStack className="w-full gap-4 px-1 pt-2">
-          <Heading size="lg" className="text-foreground">
-            {schoolClass ? 'Editar turma' : 'Nova turma'}
-          </Heading>
+          <VStack className="gap-0.5">
+            <Text
+              className="text-[11px] font-bold uppercase text-primary"
+              style={{ letterSpacing: 1.4 }}
+            >
+              {schoolClass ? 'Editar cadastro' : 'Nova turma'}
+            </Text>
+            <Heading size="lg" className="text-foreground">
+              {schoolClass ? 'Editar turma' : 'Cadastrar turma'}
+            </Heading>
+          </VStack>
 
           <Controller
             control={control}

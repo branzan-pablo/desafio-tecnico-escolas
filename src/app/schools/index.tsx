@@ -14,7 +14,13 @@ import {
 } from '@/components/ui/actionsheet';
 import { Box } from '@/components/ui/box';
 import { Fab, FabIcon, FabLabel } from '@/components/ui/fab';
-import { AddIcon, EditIcon, TrashIcon } from '@/components/ui/icon';
+import { HStack } from '@/components/ui/hstack';
+import { AddIcon, EditIcon, Icon, TrashIcon } from '@/components/ui/icon';
+import { Pressable } from '@/components/ui/pressable';
+import { GraduationCapIcon, LogOutIcon } from '@/components/ui/registry-icons';
+import { StatChip } from '@/shared/components/stat-chip';
+import { toast } from '@/shared/lib/toast';
+import { useAuthStore } from '@/features/auth/auth.store';
 import { SchoolCard } from '@/features/schools/school-card';
 import { SchoolFormSheet } from '@/features/schools/school-form-sheet';
 import type { School, SchoolInput } from '@/features/schools/schools.types';
@@ -31,6 +37,7 @@ import { useResponsiveColumns } from '@/shared/hooks/use-responsive-columns';
 
 export default function SchoolsScreen() {
   const { schools, status, error, reload, createSchool, updateSchool, deleteSchool } = useSchools();
+  const signOut = useAuthStore((state) => state.signOut);
   const [query, setQuery] = useState('');
   const search = useDebounce(query);
   const columns = useResponsiveColumns();
@@ -61,33 +68,73 @@ export default function SchoolsScreen() {
   };
 
   const submitForm = async (values: SchoolInput) => {
-    if (editing) {
-      await updateSchool(editing.id, values);
-    } else {
-      await createSchool(values);
+    try {
+      if (editing) {
+        await updateSchool(editing.id, values);
+        toast.success('Escola atualizada');
+      } else {
+        await createSchool(values);
+        toast.success('Escola adicionada');
+      }
+    } catch {
+      toast.error('Não foi possível salvar. Tente novamente.');
+      throw new Error('submit-failed');
     }
   };
 
   const confirmDelete = async () => {
     if (!pendingDelete) return;
-    await deleteSchool(pendingDelete.id);
-    setPendingDelete(undefined);
+    try {
+      await deleteSchool(pendingDelete.id);
+      toast.success('Escola excluída');
+    } catch {
+      toast.error('Não foi possível excluir. Tente novamente.');
+    } finally {
+      setPendingDelete(undefined);
+    }
   };
 
   const isInitialLoading = status === 'loading' && schools.length === 0;
   const isError = status === 'error' && schools.length === 0;
 
+  const countLabel = filtered.length === 1 ? '1 escola' : `${filtered.length} escolas`;
+
+  const handleLogout = () => {
+    void signOut();
+    toast.success('Sessão encerrada');
+  };
+
   return (
     <ScreenContainer>
-      <ScreenHeader title="Escolas" subtitle="Cadastro da rede pública" />
+      <ScreenHeader
+        title="Escolas"
+        subtitle="Cadastro da rede pública"
+        action={
+          <HStack className="items-center gap-1">
+            {filtered.length > 0 ? (
+              <StatChip icon={GraduationCapIcon} label={countLabel} />
+            ) : null}
+            <Pressable
+              onPress={handleLogout}
+              accessibilityRole="button"
+              accessibilityLabel="Sair da conta"
+              className="rounded-full p-2"
+            >
+              <Icon as={LogOutIcon} size="sm" className="text-muted-foreground" />
+            </Pressable>
+          </HStack>
+        }
+      />
 
-      <Box className="px-5 pb-3">
-        <SearchBar
-          value={query}
-          onChangeText={setQuery}
-          placeholder="Buscar por nome ou endereço"
-        />
-      </Box>
+      {schools.length > 0 ? (
+        <Box className="px-5 pb-3">
+          <SearchBar
+            value={query}
+            onChangeText={setQuery}
+            placeholder="Buscar por nome ou endereço"
+          />
+        </Box>
+      ) : null}
 
       {isInitialLoading ? (
         <LoadingState label="Carregando escolas" />
@@ -120,6 +167,7 @@ export default function SchoolsScreen() {
           )}
           ListEmptyComponent={
             <EmptyState
+              icon={GraduationCapIcon}
               title={search ? 'Nenhuma escola encontrada' : 'Nenhuma escola cadastrada'}
               description={
                 search
@@ -149,7 +197,10 @@ export default function SchoolsScreen() {
           <ActionsheetDragIndicatorWrapper>
             <ActionsheetDragIndicator />
           </ActionsheetDragIndicatorWrapper>
-          <ActionsheetItem onPress={() => actionsFor && openEdit(actionsFor)}>
+          <ActionsheetItem
+            onPress={() => actionsFor && openEdit(actionsFor)}
+            className="data-[focus=true]:bg-transparent"
+          >
             <ActionsheetIcon as={EditIcon} className="text-foreground" />
             <ActionsheetItemText>Editar</ActionsheetItemText>
           </ActionsheetItem>
@@ -159,6 +210,7 @@ export default function SchoolsScreen() {
               setActionsFor(undefined);
               setPendingDelete(target);
             }}
+            className="data-[focus=true]:bg-transparent data-[hover=true]:bg-destructive/10 data-[active=true]:bg-destructive/10 web:data-[focus-visible=true]:bg-destructive/10"
           >
             <ActionsheetIcon as={TrashIcon} className="text-destructive" />
             <ActionsheetItemText className="text-destructive">Excluir</ActionsheetItemText>

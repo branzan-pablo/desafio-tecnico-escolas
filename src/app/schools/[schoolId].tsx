@@ -15,6 +15,10 @@ import {
 import { Box } from '@/components/ui/box';
 import { Fab, FabIcon, FabLabel } from '@/components/ui/fab';
 import { AddIcon, EditIcon, TrashIcon } from '@/components/ui/icon';
+import { LayersIcon, UsersRoundIcon } from '@/components/ui/registry-icons';
+import { MonogramTile } from '@/shared/components/monogram-tile';
+import { StatChip } from '@/shared/components/stat-chip';
+import { toast } from '@/shared/lib/toast';
 import { ClassCard } from '@/features/classes/class-card';
 import { ClassFormSheet } from '@/features/classes/class-form-sheet';
 import type { SchoolClass, SchoolClassInput } from '@/features/classes/classes.types';
@@ -30,6 +34,7 @@ import { SearchBar } from '@/shared/components/search-bar';
 import { useDebounce } from '@/shared/hooks/use-debounce';
 
 export default function SchoolDetailScreen() {
+  // Turmas of a single school: search, create/edit/delete via bottom sheets.
   const params = useLocalSearchParams<{ schoolId: string }>();
   const schoolId = String(params.schoolId);
   const school = useSchoolsStore((state) => state.schools.find((item) => item.id === schoolId));
@@ -62,29 +67,52 @@ export default function SchoolDetailScreen() {
   };
 
   const submitForm = async (values: SchoolClassInput) => {
-    if (editing) {
-      await updateClass(editing.id, values);
-    } else {
-      await createClass(values);
+    try {
+      if (editing) {
+        await updateClass(editing.id, values);
+        toast.success('Turma atualizada');
+      } else {
+        await createClass(values);
+        toast.success('Turma adicionada');
+      }
+    } catch {
+      toast.error('Não foi possível salvar. Tente novamente.');
+      throw new Error('submit-failed');
     }
   };
 
   const confirmDelete = async () => {
     if (!pendingDelete) return;
-    await deleteClass(pendingDelete.id);
-    setPendingDelete(undefined);
+    try {
+      await deleteClass(pendingDelete.id);
+      toast.success('Turma excluída');
+    } catch {
+      toast.error('Não foi possível excluir. Tente novamente.');
+    } finally {
+      setPendingDelete(undefined);
+    }
   };
 
   const isInitialLoading = status === 'loading' && classes.length === 0;
   const isError = status === 'error' && classes.length === 0;
 
+  const countLabel = classes.length === 1 ? '1 turma' : `${classes.length} turmas`;
+
   return (
     <ScreenContainer>
-      <ScreenHeader title={school?.name ?? 'Turmas'} subtitle={school?.address} showBack />
+      <ScreenHeader
+        title={school?.name ?? 'Turmas'}
+        subtitle={school?.address}
+        leading={school ? <MonogramTile name={school.name} size="lg" /> : undefined}
+        action={classes.length > 0 ? <StatChip icon={LayersIcon} label={countLabel} /> : undefined}
+        showBack
+      />
 
-      <Box className="px-5 pb-3">
-        <SearchBar value={query} onChangeText={setQuery} placeholder="Buscar turma" />
-      </Box>
+      {classes.length > 0 ? (
+        <Box className="px-5 pb-3">
+          <SearchBar value={query} onChangeText={setQuery} placeholder="Buscar turma" />
+        </Box>
+      ) : null}
 
       {isInitialLoading ? (
         <LoadingState label="Carregando turmas" />
@@ -106,6 +134,7 @@ export default function SchoolDetailScreen() {
           )}
           ListEmptyComponent={
             <EmptyState
+              icon={UsersRoundIcon}
               title={search ? 'Nenhuma turma encontrada' : 'Nenhuma turma cadastrada'}
               description={
                 search
@@ -135,7 +164,10 @@ export default function SchoolDetailScreen() {
           <ActionsheetDragIndicatorWrapper>
             <ActionsheetDragIndicator />
           </ActionsheetDragIndicatorWrapper>
-          <ActionsheetItem onPress={() => actionsFor && openEdit(actionsFor)}>
+          <ActionsheetItem
+            onPress={() => actionsFor && openEdit(actionsFor)}
+            className="data-[focus=true]:bg-transparent"
+          >
             <ActionsheetIcon as={EditIcon} className="text-foreground" />
             <ActionsheetItemText>Editar</ActionsheetItemText>
           </ActionsheetItem>
@@ -145,6 +177,7 @@ export default function SchoolDetailScreen() {
               setActionsFor(undefined);
               setPendingDelete(target);
             }}
+            className="data-[focus=true]:bg-transparent data-[hover=true]:bg-destructive/10 data-[active=true]:bg-destructive/10 web:data-[focus-visible=true]:bg-destructive/10"
           >
             <ActionsheetIcon as={TrashIcon} className="text-destructive" />
             <ActionsheetItemText className="text-destructive">Excluir</ActionsheetItemText>
